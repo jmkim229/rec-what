@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💣 폭탄 카운트 (숫자 폭탄) 도구 | 레크 뭐하지?</title>
+  <link rel="canonical" href="https://recwhat.com/games/bomb-count-tool.html">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-75JKFQWSHP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-75JKFQWSHP');
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* ══════════════════════════════════
+       화면 1 — 설정 (다크 네이비)
+    ══════════════════════════════════ */
+    #screen-setup {
+      background: #0f172a;
+      align-items: center;
+      padding: 32px 20px 60px;
+    }
+    .setup-wrap { width: 100%; max-width: 460px; }
+
+    .setup-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.10);
+      color: rgba(255,255,255,0.85);
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .setup-title {
+      color: #fff;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    .setup-sub {
+      color: rgba(255,255,255,0.6);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 26px;
+    }
+    .back-link {
+      display: inline-block;
+      color: rgba(255,255,255,0.5);
+      font-size: 13px;
+      text-decoration: none;
+      margin-bottom: 20px;
+    }
+    .back-link:hover { color: rgba(255,255,255,0.8); }
+
+    .card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card-label {
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .card-hint {
+      color: rgba(255,255,255,0.5);
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .preset-btn {
+      background: rgba(255,255,255,0.07);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      padding: 12px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all .15s;
+    }
+    .preset-btn .preset-range {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.55);
+    }
+    .preset-btn.selected {
+      background: rgba(249,115,22,0.20);
+      border-color: #f97316;
+    }
+    .preset-btn.selected .preset-range { color: rgba(255,255,255,0.8); }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .slider-label {
+      color: rgba(255,255,255,0.65);
+      font-size: 13px;
+      width: 34px;
+      flex-shrink: 0;
+    }
+    input[type=range] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.18);
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #f97316;
+      cursor: pointer;
+      border: 2px solid #fff;
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #f97316;
+      cursor: pointer;
+      border: 2px solid #fff;
+    }
+    .slider-val {
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      width: 42px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .range-hint {
+      color: rgba(255,255,255,0.55);
+      font-size: 12.5px;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .range-hint strong { color: #fb923c; }
+
+    .seg-row { display: flex; gap: 8px; }
+    .seg-btn {
+      flex: 1;
+      background: rgba(255,255,255,0.07);
+      border: 2px solid transparent;
+      border-radius: 11px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      padding: 12px 6px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .seg-btn.selected {
+      background: rgba(249,115,22,0.20);
+      border-color: #f97316;
+    }
+
+    /* 참가자 */
+    .player-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .player-row { display: flex; gap: 8px; align-items: center; }
+    .player-num {
+      color: rgba(255,255,255,0.45);
+      font-size: 13px;
+      width: 20px;
+      flex-shrink: 0;
+    }
+    .player-input {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 15px;
+      font-family: inherit;
+      padding: 11px 12px;
+      outline: none;
+    }
+    .player-input::placeholder { color: rgba(255,255,255,0.3); }
+    .player-input:focus { border-color: #f97316; }
+    .player-del {
+      background: rgba(239,68,68,0.15);
+      border: none;
+      border-radius: 9px;
+      color: #fca5a5;
+      font-size: 17px;
+      width: 38px; height: 40px;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+    .add-player-btn {
+      width: 100%;
+      background: rgba(255,255,255,0.07);
+      border: 1px dashed rgba(255,255,255,0.25);
+      border-radius: 11px;
+      color: rgba(255,255,255,0.75);
+      font-size: 14px;
+      font-family: inherit;
+      padding: 11px;
+      cursor: pointer;
+    }
+    .add-player-btn:hover { background: rgba(255,255,255,0.12); }
+
+    .start-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+      border: none;
+      border-radius: 15px;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 800;
+      font-family: inherit;
+      padding: 19px;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 6px 20px rgba(239,68,68,0.35);
+    }
+    .start-btn:active { transform: scale(0.98); }
+
+    /* ══════════════════════════════════
+       화면 2 — 넘기기 (전환)
+    ══════════════════════════════════ */
+    #screen-handoff {
+      background: linear-gradient(160deg, #1e3a8a 0%, #1e40af 100%);
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      text-align: center;
+    }
+    .handoff-icon { font-size: 62px; margin-bottom: 18px; }
+    .handoff-label {
+      color: rgba(255,255,255,0.7);
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+    .handoff-name {
+      color: #fff;
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 10px;
+      word-break: keep-all;
+    }
+    .handoff-count {
+      color: rgba(255,255,255,0.75);
+      font-size: 17px;
+      margin-bottom: 34px;
+    }
+    .handoff-count strong { color: #fde047; font-size: 22px; }
+    .handoff-btn {
+      background: #fff;
+      border: none;
+      border-radius: 15px;
+      color: #1e3a8a;
+      font-size: 20px;
+      font-weight: 800;
+      font-family: inherit;
+      padding: 19px 52px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+    .handoff-btn:active { transform: scale(0.97); }
+
+    /* ══════════════════════════════════
+       화면 3 — 플레이
+    ══════════════════════════════════ */
+    #screen-play {
+      background: linear-gradient(170deg, #fb923c 0%, #ef4444 100%);
+      align-items: center;
+      padding: 20px 20px 32px;
+    }
+    .play-top {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .play-back {
+      color: rgba(255,255,255,0.75);
+      font-size: 13px;
+      text-decoration: none;
+      background: rgba(0,0,0,0.15);
+      padding: 7px 13px;
+      border-radius: 999px;
+    }
+    .play-turn-name {
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      background: rgba(0,0,0,0.18);
+      padding: 7px 15px;
+      border-radius: 999px;
+      max-width: 55%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .count-block { text-align: center; margin: 14px 0 6px; }
+    .count-label {
+      color: rgba(255,255,255,0.8);
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+    .count-big {
+      color: #fff;
+      font-size: 86px;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    }
+    .count-big.pulse { animation: countPop .28s ease; }
+    @keyframes countPop {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+
+    .bomb-zone {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .bomb-btn {
+      background: rgba(255,255,255,0.16);
+      border: 5px solid rgba(255,255,255,0.5);
+      border-radius: 50%;
+      width: 210px; height: 210px;
+      font-size: 96px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.22);
+      transition: transform .08s;
+      font-family: inherit;
+    }
+    .bomb-btn:active { transform: scale(0.93); }
+    .bomb-btn:disabled { opacity: .45; cursor: default; }
+    .bomb-btn.shake { animation: bombShake .3s ease; }
+    @keyframes bombShake {
+      0%,100% { transform: translateX(0) rotate(0); }
+      25%     { transform: translateX(-8px) rotate(-6deg); }
+      75%     { transform: translateX(8px) rotate(6deg); }
+    }
+    .bomb-caption {
+      color: rgba(255,255,255,0.92);
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 20px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .dots { display: flex; gap: 11px; justify-content: center; margin-top: 15px; }
+    .dot {
+      width: 15px; height: 15px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.32);
+      border: 2px solid rgba(255,255,255,0.55);
+    }
+    .dot.on { background: #fff; }
+
+    .pass-btn {
+      width: 100%;
+      max-width: 460px;
+      background: #fff;
+      border: none;
+      border-radius: 15px;
+      color: #b91c1c;
+      font-size: 19px;
+      font-weight: 800;
+      font-family: inherit;
+      padding: 18px;
+      cursor: pointer;
+      margin-top: 20px;
+      box-shadow: 0 5px 18px rgba(0,0,0,0.2);
+    }
+    .pass-btn:disabled {
+      background: rgba(255,255,255,0.28);
+      color: rgba(255,255,255,0.65);
+      box-shadow: none;
+      cursor: default;
+    }
+    .pass-btn:not(:disabled):active { transform: scale(0.98); }
+
+    /* ══════════════════════════════════
+       화면 4 — 폭발
+    ══════════════════════════════════ */
+    #screen-boom {
+      background: #111827;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      text-align: center;
+    }
+    .boom-emoji { font-size: 96px; animation: boomWobble .6s ease; }
+    @keyframes boomWobble {
+      0%   { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+      55%  { transform: scale(1.35) rotate(8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .boom-title {
+      color: #f87171;
+      font-size: 34px;
+      font-weight: 900;
+      margin: 8px 0 18px;
+    }
+    .boom-loser {
+      color: #fff;
+      font-size: 44px;
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+    .boom-reveal {
+      color: rgba(255,255,255,0.72);
+      font-size: 16px;
+      line-height: 1.7;
+      margin-bottom: 8px;
+    }
+    .boom-reveal strong { color: #fde047; font-size: 21px; }
+    .boom-record {
+      background: rgba(255,255,255,0.06);
+      border-radius: 13px;
+      padding: 14px 16px;
+      margin: 20px 0 26px;
+      width: 100%;
+      max-width: 340px;
+    }
+    .boom-record-title {
+      color: rgba(255,255,255,0.55);
+      font-size: 12.5px;
+      margin-bottom: 9px;
+    }
+    .rec-row {
+      display: flex;
+      justify-content: space-between;
+      color: rgba(255,255,255,0.85);
+      font-size: 14.5px;
+      padding: 4px 0;
+    }
+    .rec-row span:last-child { color: #fca5a5; font-weight: 700; }
+
+    .boom-btns { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 340px; }
+    .boom-btn {
+      border: none;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 800;
+      font-family: inherit;
+      padding: 17px;
+      cursor: pointer;
+    }
+    .boom-btn-again {
+      background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+      color: #fff;
+    }
+    .boom-btn-settings {
+      background: rgba(255,255,255,0.10);
+      color: rgba(255,255,255,0.85);
+    }
+    .boom-btn:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+
+<!-- ══ 화면 1: 설정 ══ -->
+<div id="screen-setup" class="screen active">
+  <div class="setup-wrap">
+    <a href="bomb-pass.html" class="back-link">← 게임 설명으로</a>
+    <div class="setup-badge">💣 진행자 도구</div>
+    <h1 class="setup-title">폭탄 카운트</h1>
+    <p class="setup-sub">
+      폭탄을 한 명이 1~3번 치고 다음 사람에게 넘깁니다.<br>
+      숨겨진 목표 숫자에 도달한 사람이 터집니다.
+    </p>
+
+    <div class="card">
+      <div class="card-label">🎯 목표 숫자 범위</div>
+      <div class="card-hint">이 범위 안에서 숫자가 랜덤으로 정해지고, 아무도 볼 수 없습니다.</div>
+      <div class="preset-grid">
+        <button class="preset-btn" data-min="10" data-max="20">짧게<span class="preset-range">10 ~ 20</span></button>
+        <button class="preset-btn selected" data-min="15" data-max="30">보통<span class="preset-range">15 ~ 30</span></button>
+        <button class="preset-btn" data-min="25" data-max="45">길게<span class="preset-range">25 ~ 45</span></button>
+        <button class="preset-btn" data-min="40" data-max="70">매우 길게<span class="preset-range">40 ~ 70</span></button>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">최소</span>
+        <input type="range" id="minSlider" min="5" max="90" value="15" step="1">
+        <span class="slider-val" id="minDisplay">15</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">최대</span>
+        <input type="range" id="maxSlider" min="6" max="99" value="30" step="1">
+        <span class="slider-val" id="maxDisplay">30</span>
+      </div>
+      <p class="range-hint">숨겨진 숫자는 <strong id="rangeHint">15 ~ 30</strong> 중 하나</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">✋ 한 사람이 칠 수 있는 횟수</div>
+      <div class="card-hint">최소 1번은 쳐야 넘길 수 있습니다.</div>
+      <div class="seg-row">
+        <button class="seg-btn" data-max-hit="2">1 ~ 2번</button>
+        <button class="seg-btn selected" data-max-hit="3">1 ~ 3번</button>
+        <button class="seg-btn" data-max-hit="5">1 ~ 5번</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">👥 참가자 이름 <span style="color:rgba(255,255,255,0.4);font-weight:400;font-size:13px;">(선택)</span></div>
+      <div class="card-hint">넣으면 차례와 패배 기록이 표시됩니다. 비워두면 이름 없이 진행돼요.</div>
+      <div class="player-list" id="playerList"></div>
+      <button class="add-player-btn" id="addPlayerBtn">+ 참가자 추가</button>
+    </div>
+
+    <button class="start-btn" id="startBtn">💣 폭탄 시작!</button>
+  </div>
+</div>
+
+<!-- ══ 화면 2: 넘기기 ══ -->
+<div id="screen-handoff" class="screen">
+  <div class="handoff-icon">📱</div>
+  <div class="handoff-label" id="handoffLabel">다음 차례</div>
+  <div class="handoff-name" id="handoffName">다음 사람</div>
+  <div class="handoff-count">지금까지 <strong id="handoffCount">0</strong>번</div>
+  <button class="handoff-btn" id="handoffBtn">받았어요!</button>
+</div>
+
+<!-- ══ 화면 3: 플레이 ══ -->
+<div id="screen-play" class="screen">
+  <div class="play-top">
+    <a href="#" class="play-back" id="playBackBtn">⏹ 그만하기</a>
+    <div class="play-turn-name" id="playTurnName">내 차례</div>
+  </div>
+
+  <div class="count-block">
+    <div class="count-label">지금까지</div>
+    <div class="count-big" id="countBig">0</div>
+  </div>
+
+  <div class="bomb-zone">
+    <button class="bomb-btn" id="bombBtn">💣</button>
+    <div class="dots" id="dots"></div>
+    <div class="bomb-caption" id="bombCaption">폭탄을 쳐보세요!</div>
+  </div>
+
+  <button class="pass-btn" id="passBtn" disabled>다음 사람에게 넘기기 →</button>
+</div>
+
+<!-- ══ 화면 4: 폭발 ══ -->
+<div id="screen-boom" class="screen">
+  <div class="boom-emoji">💥</div>
+  <div class="boom-title">펑!</div>
+  <div class="boom-loser" id="boomLoser">터졌어요!</div>
+  <div class="boom-reveal">숨어 있던 숫자는 <strong id="boomTarget">0</strong>이었습니다</div>
+  <div class="boom-record" id="boomRecord" style="display:none;">
+    <div class="boom-record-title">😵 지금까지 터진 횟수</div>
+    <div id="boomRecordRows"></div>
+  </div>
+  <div class="boom-btns">
+    <button class="boom-btn boom-btn-again" id="againBtn">↺ 한 판 더!</button>
+    <button class="boom-btn boom-btn-settings" id="toSettingsBtn">⚙ 설정 바꾸기</button>
+  </div>
+</div>
+
+<script>
+/* ══════════ 상태 ══════════ */
+const S = {
+  minN: 15,
+  maxN: 30,
+  maxHit: 3,
+  players: [],      // 이름 배열 (비어있으면 이름 없이 진행)
+  losses: {},       // 이름 → 터진 횟수
+  target: 0,        // 숨겨진 목표 숫자
+  count: 0,         // 누적 타수
+  turnIdx: 0,       // 현재 차례 인덱스
+  hitsThisTurn: 0,
+  exploded: false,
+};
+
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ══════════ 설정 화면 ══════════ */
+
+const minSlider = document.getElementById('minSlider');
+const maxSlider = document.getElementById('maxSlider');
+
+function syncRange(moved) {
+  let mn = parseInt(minSlider.value, 10);
+  let mx = parseInt(maxSlider.value, 10);
+  if (mn >= mx) {
+    // 움직인 쪽을 존중하고 반대쪽을 밀어준다
+    if (moved === 'max') {
+      mn = Math.max(5, mx - 1);
+      minSlider.value = mn;
+    } else {
+      mx = Math.min(99, mn + 1);
+      maxSlider.value = mx;
+    }
+  }
+  S.minN = mn;
+  S.maxN = mx;
+  document.getElementById('minDisplay').textContent = mn;
+  document.getElementById('maxDisplay').textContent = mx;
+  document.getElementById('rangeHint').textContent = mn + ' ~ ' + mx;
+  // 프리셋 선택 표시 동기화
+  document.querySelectorAll('.preset-btn').forEach(b => {
+    b.classList.toggle('selected', +b.dataset.min === mn && +b.dataset.max === mx);
+  });
+}
+minSlider.addEventListener('input', () => syncRange('min'));
+maxSlider.addEventListener('input', () => syncRange('max'));
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    minSlider.value = btn.dataset.min;
+    maxSlider.value = btn.dataset.max;
+    syncRange();
+  });
+});
+
+document.querySelectorAll('.seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    S.maxHit = parseInt(btn.dataset.maxHit, 10);
+    document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('selected', b === btn));
+  });
+});
+
+/* 참가자 입력 */
+function renderPlayerInputs(values) {
+  const list = document.getElementById('playerList');
+  list.innerHTML = '';
+  values.forEach((v, i) => {
+    const row = document.createElement('div');
+    row.className = 'player-row';
+    row.innerHTML =
+      '<span class="player-num">' + (i + 1) + '</span>' +
+      '<input class="player-input" type="text" maxlength="10" placeholder="이름">' +
+      '<button class="player-del" aria-label="삭제">✕</button>';
+    const input = row.querySelector('.player-input');
+    input.value = v;
+    row.querySelector('.player-del').addEventListener('click', () => {
+      const cur = readPlayerInputs();
+      cur.splice(i, 1);
+      renderPlayerInputs(cur);
+    });
+    list.appendChild(row);
+  });
+}
+function readPlayerInputs() {
+  return Array.from(document.querySelectorAll('.player-input')).map(el => el.value);
+}
+document.getElementById('addPlayerBtn').addEventListener('click', () => {
+  const cur = readPlayerInputs();
+  if (cur.length >= 20) return;
+  cur.push('');
+  renderPlayerInputs(cur);
+  const inputs = document.querySelectorAll('.player-input');
+  inputs[inputs.length - 1].focus();
+});
+
+/* ══════════ 게임 시작 ══════════ */
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  // 이름은 비어있지 않은 것만 사용. 하나도 없으면 이름 없이 진행.
+  S.players = readPlayerInputs().map(s => s.trim()).filter(s => s.length > 0);
+  S.losses = {};
+  startRound();
+});
+
+function startRound() {
+  S.target = S.minN + Math.floor(Math.random() * (S.maxN - S.minN + 1));
+  S.count = 0;
+  S.turnIdx = 0;
+  S.hitsThisTurn = 0;
+  S.exploded = false;
+  goHandoff(true);
+}
+
+function currentName() {
+  if (S.players.length === 0) return '';
+  return S.players[S.turnIdx % S.players.length];
+}
+
+/* ══════════ 넘기기 화면 ══════════ */
+
+function goHandoff(isFirst) {
+  const name = currentName();
+  document.getElementById('handoffLabel').textContent = isFirst ? '첫 번째 차례' : '다음 차례';
+  document.getElementById('handoffName').textContent = name || (isFirst ? '먼저 시작할 사람' : '다음 사람');
+  document.getElementById('handoffCount').textContent = S.count;
+  document.getElementById('handoffBtn').textContent = isFirst ? '시작할게요!' : '받았어요!';
+  showScreen('screen-handoff');
+}
+
+document.getElementById('handoffBtn').addEventListener('click', () => {
+  S.hitsThisTurn = 0;
+  renderPlay();
+  showScreen('screen-play');
+});
+
+/* ══════════ 플레이 화면 ══════════ */
+
+function renderPlay() {
+  const name = currentName();
+  document.getElementById('playTurnName').textContent = name ? name + ' 차례' : '내 차례';
+  document.getElementById('countBig').textContent = S.count;
+
+  // 남은 타수 점
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  for (let i = 0; i < S.maxHit; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i < S.hitsThisTurn ? ' on' : '');
+    dots.appendChild(d);
+  }
+
+  const bombBtn = document.getElementById('bombBtn');
+  const passBtn = document.getElementById('passBtn');
+  const caption = document.getElementById('bombCaption');
+
+  if (S.hitsThisTurn >= S.maxHit) {
+    bombBtn.disabled = true;
+    caption.textContent = S.maxHit + '번 다 쳤어요! 다음 사람에게 넘기세요.';
+  } else {
+    bombBtn.disabled = false;
+    caption.textContent = S.hitsThisTurn === 0
+      ? '폭탄을 쳐보세요! (' + S.maxHit + '번까지)'
+      : '한 번 더 칠까요? 넘길까요?';
+  }
+  passBtn.disabled = S.hitsThisTurn === 0;
+}
+
+document.getElementById('bombBtn').addEventListener('click', () => {
+  if (S.exploded) return;
+  if (S.hitsThisTurn >= S.maxHit) return;
+
+  S.count++;
+  S.hitsThisTurn++;
+
+  if (S.count >= S.target) {
+    explode();
+    return;
+  }
+
+  playTick();
+  const big = document.getElementById('countBig');
+  const bomb = document.getElementById('bombBtn');
+  big.classList.remove('pulse');
+  bomb.classList.remove('shake');
+  void big.offsetWidth;
+  big.classList.add('pulse');
+  bomb.classList.add('shake');
+  if (navigator.vibrate) { try { navigator.vibrate(30); } catch(e) {} }
+
+  renderPlay();
+});
+
+document.getElementById('passBtn').addEventListener('click', () => {
+  if (S.hitsThisTurn === 0) return;
+  S.turnIdx++;
+  goHandoff(false);
+});
+
+document.getElementById('playBackBtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  if (confirm('게임을 그만하고 설정으로 돌아갈까요?')) showScreen('screen-setup');
+});
+
+/* ══════════ 폭발 ══════════ */
+
+function explode() {
+  S.exploded = true;
+  playBoom();
+  if (navigator.vibrate) { try { navigator.vibrate([90, 60, 220]); } catch(e) {} }
+
+  const name = currentName();
+  document.getElementById('boomLoser').textContent = name ? name + ' 아웃!' : '지금 든 사람 아웃!';
+  document.getElementById('boomTarget').textContent = S.target;
+
+  if (name) {
+    S.losses[name] = (S.losses[name] || 0) + 1;
+    const rows = Object.entries(S.losses).sort((a, b) => b[1] - a[1]);
+    document.getElementById('boomRecordRows').innerHTML = rows
+      .map(([n, c]) => '<div class="rec-row"><span>' + escapeHtml(n) + '</span><span>' + c + '번</span></div>')
+      .join('');
+    document.getElementById('boomRecord').style.display = 'block';
+  } else {
+    document.getElementById('boomRecord').style.display = 'none';
+  }
+
+  showScreen('screen-boom');
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+document.getElementById('againBtn').addEventListener('click', () => {
+  // 터진 사람 다음부터 시작하면 매 판 시작 순서가 바뀐다
+  S.turnIdx = S.players.length > 0 ? (S.turnIdx + 1) % S.players.length : 0;
+  S.target = S.minN + Math.floor(Math.random() * (S.maxN - S.minN + 1));
+  S.count = 0;
+  S.hitsThisTurn = 0;
+  S.exploded = false;
+  goHandoff(true);
+});
+
+document.getElementById('toSettingsBtn').addEventListener('click', () => showScreen('screen-setup'));
+
+/* ══════════ 효과음 ══════════ */
+
+function playTick() {
+  try {
+    const ctx = getAudioCtx();
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'square';
+    // 목표에 가까워질수록 음이 높아진다 (긴장감)
+    const ratio = Math.min(1, S.count / Math.max(1, S.target));
+    osc.frequency.value = 620 + ratio * 520;
+    gain.gain.setValueAtTime(0.22, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    osc.start(t); osc.stop(t + 0.12);
+  } catch(e) {}
+}
+
+function playBoom() {
+  try {
+    const ctx = getAudioCtx();
+    const t = ctx.currentTime;
+
+    const osc1 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    osc1.connect(g1); g1.connect(ctx.destination);
+    osc1.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(160, t);
+    osc1.frequency.exponentialRampToValueAtTime(25, t + 0.7);
+    g1.gain.setValueAtTime(0.7, t);
+    g1.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+    osc1.start(t); osc1.stop(t + 0.9);
+
+    const osc2 = ctx.createOscillator();
+    const g2 = ctx.createGain();
+    osc2.connect(g2); g2.connect(ctx.destination);
+    osc2.type = 'square';
+    osc2.frequency.setValueAtTime(800, t);
+    osc2.frequency.exponentialRampToValueAtTime(100, t + 0.15);
+    g2.gain.setValueAtTime(0.4, t);
+    g2.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    osc2.start(t); osc2.stop(t + 0.25);
+  } catch(e) {}
+}
+
+/* ══════════ 초기화 ══════════ */
+renderPlayerInputs(['', '', '']);
+syncRange();
+</script>
+</body>
+</html>

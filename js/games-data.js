@@ -91,15 +91,15 @@ const gamesData = [
     id: 'bomb-pass',
     emoji: '💣',
     title: '폭탄 돌리기',
-    description: '음악이 멈추는 순간, 폭탄을 들고 있으면 탈락! 긴장감 넘치는 인기 게임',
+    description: '음악이 멈추는 순간, 폭탄을 들고 있으면 탈락! 1~3번 치고 넘기다 숨겨진 숫자에 걸리면 터지는 숫자 폭탄 응용 포함. 진행자 도구 2종',
     url: 'games/bomb-pass.html',
-    people: '10명+',
+    people: '4명+',
     time: '10~15분',
-    prep: '공 1개',
+    prep: '공 1개 (숫자 폭탄은 없음)',
     tags: {
       location: ['indoor'],
-      groupSize: ['medium', 'large'],
-      ageGroup: ['kid-young', 'kid-old', 'teen', 'adult'],
+      groupSize: ['small', 'medium', 'large'],
+      ageGroup: ['young', 'kid-young', 'kid-old', 'teen', 'adult'],
       duration: 'medium',
       situation: ['energy', 'no-prep']
     }
