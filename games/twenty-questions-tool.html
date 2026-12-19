@@ -349,6 +349,30 @@
       box-shadow: 0 5px 18px rgba(139,92,246,0.35);
     }
 
+    /* ── 성경 정답 뽑기 ── */
+    .bible-open {
+      display: block; margin: 10px auto 0; padding: 9px 18px;
+      border-radius: 20px; border: 1.5px solid rgba(251,191,36,0.45);
+      background: rgba(251,191,36,0.1); color: #fbbf24;
+      font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .secret-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+    .secret-tab {
+      padding: 10px 6px; border-radius: 12px; border: 1.5px solid #334155;
+      background: transparent; color: #94a3b8; font-size: 13px; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+    }
+    .secret-tab.active { border-color: #fbbf24; color: #fbbf24; background: rgba(251,191,36,0.1); }
+    .secret-box {
+      width: 100%; min-height: 150px; padding: 18px 14px; margin-bottom: 12px;
+      border-radius: 16px; border: 2px dashed #475569; background: #0f172a;
+      color: #94a3b8; font-size: 15px; font-weight: 700; line-height: 1.6;
+      cursor: pointer; font-family: inherit; word-break: keep-all;
+    }
+    .secret-word { display: block; font-size: 34px; font-weight: 900; color: #34d399; margin-bottom: 6px; }
+    .secret-facts { display: block; font-size: 13px; color: #cbd5e1; }
+    .secret-ref { display: block; font-size: 12px; color: #94a3b8; margin-top: 4px; }
+
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(10px); }
       to   { opacity: 1; transform: translateY(0); }
@@ -378,6 +402,8 @@
   <button class="limit-tab active" data-limit="20">20개</button>
   <button class="limit-tab" data-limit="30">30개</button>
 </div>
+
+<button class="bible-open" onclick="openSecret()">✝️ 성경 정답 뽑기 (출제자용)</button>
 
 <!-- ── 카운터 ── -->
 <div class="counter-area">
@@ -427,6 +453,25 @@
   </div>
 </div>
 
+<!-- ── 성경 정답 뽑기 오버레이 ── -->
+<div class="result-overlay" id="secretOverlay">
+  <div class="result-card">
+    <div class="result-title lose">✝️ 성경 정답 뽑기</div>
+    <div class="guess-desc">출제자만 화면을 보세요! 큰 화면에 연결했다면 먼저 화면을 가려주세요.</div>
+    <div class="secret-tabs">
+      <button class="secret-tab active" data-kind="person">👤 성경 인물</button>
+      <button class="secret-tab" data-kind="thing">📦 사물·동물·자연</button>
+    </div>
+    <button class="secret-box" id="secretBox" onclick="toggleSecret()"></button>
+    <div class="sub-row" style="margin-bottom:10px;">
+      <button class="sub-btn" onclick="drawSecret()">🎲 다시 뽑기</button>
+      <button class="sub-btn" onclick="toggleSecret()">👀 보기 / 가리기</button>
+    </div>
+    <button class="result-btn" onclick="closeSecret()">정했어요! 질문 시작 →</button>
+  </div>
+</div>
+
+<script src="../js/bible-quiz-data.js"></script>
 <script>
 /* ── 상태 ── */
 let S = {
@@ -544,6 +589,7 @@ function endRound(result) {
 
 function nextRound() {
   $('resultOverlay').classList.remove('show');
+  secret.item = null; // 다음 라운드는 새 정답으로
   S.round++;
   S.used = 0;
   S.log = [];
@@ -557,8 +603,50 @@ function resetRound() {
   render();
 }
 
+/* ── 성경 정답 뽑기 (js/bible-quiz-data.js) ── */
+let secret = { kind: 'person', item: null, shown: false, pools: { person: [], thing: [] } };
+
+function renderSecret() {
+  $('secretBox').innerHTML = secret.shown
+    ? `<span class="secret-word">${secret.item.word}</span><span class="secret-facts">${secret.item.facts}</span><span class="secret-ref">${secret.item.ref}</span>`
+    : '🔒 정답이 정해졌어요<br>누르면 보여요';
+}
+function drawSecret() {
+  let pool = secret.pools[secret.kind];
+  if (pool.length === 0) pool = secret.pools[secret.kind] = [...BIBLE_TWENTY[secret.kind]];
+  secret.item = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+  secret.shown = false;
+  renderSecret();
+}
+function toggleSecret() {
+  secret.shown = !secret.shown;
+  renderSecret();
+}
+function openSecret() {
+  // 다시 열면 이미 뽑은 정답을 가린 채로 확인할 수 있음
+  if (!secret.item) drawSecret();
+  secret.shown = false;
+  renderSecret();
+  $('secretOverlay').classList.add('show');
+}
+function closeSecret() {
+  secret.shown = false;
+  renderSecret();
+  $('secretOverlay').classList.remove('show');
+}
+document.querySelectorAll('.secret-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.secret-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    secret.kind = btn.dataset.kind;
+    drawSecret();
+  });
+});
+
 /* ── 초기화 ── */
 render();
+// 주소 끝에 ?cat=bible 을 붙이면 성경 정답 뽑기를 바로 열기
+if (new URLSearchParams(location.search).get('cat') === 'bible') openSecret();
 </script>
 </body>
 </html>

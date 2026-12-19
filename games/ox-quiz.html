@@ -188,7 +188,7 @@
           <li>문제는 너무 어렵거나 너무 쉬운 것을 섞어서 초반엔 쉬운 문제, 후반엔 어려운 문제 순으로 배치하세요.</li>
           <li>인원이 많을 경우 마지막 문제 전에 "행운의 부활" 찬스를 1~2명에게 주어 탈락자도 다시 참여할 기회를 주면 분위기가 달아오르 .</li>
           <li>문제 발표 전 음악을 틀어 분위기를 고조시키면 더욱 재미있어요.</li>
-          <li>저학년이 많다면 성경 퀴즈 대신 "예수님은 하나님의 아들이다(O)" 같은 신앙 기초 문항을 사용해 보세요.</li>
+          <li>유치부·저학년이 많다면 아래 문제 생성기의 "✝️ 성경 쉬움"을, 고학년이라면 "✝️ 성경 도전"을 사용해 보세요.</li>
         </ul>
       </div>
     </div>
@@ -211,17 +211,20 @@
       </div>
     </div>
     <div class="section">
-      <h2>❓ OX 문제 랜덤 생성기</h2>
+      <h2 id="ox-generator">❓ OX 문제 랜덤 생성기</h2>
       <div class="ox-gen">
 
         <div class="ox-category-tabs">
-          <button class="cat-btn active" data-cat="all">전체</button>
+          <button class="cat-btn active" data-cat="all">일반 전체</button>
           <button class="cat-btn" data-cat="common">일반상식</button>
           <button class="cat-btn" data-cat="science">자연·과학</button>
           <button class="cat-btn" data-cat="history">역사·문화</button>
           <button class="cat-btn" data-cat="fun">재미있는 사실</button>
+          <button class="cat-btn" data-cat="bible-easy">✝️ 성경 쉬움</button>
+          <button class="cat-btn" data-cat="bible-hard">✝️ 성경 도전</button>
         </div>
 
+        <p style="text-align:center;font-size:12px;color:#888;margin-bottom:10px;line-height:1.7;">✝️ 성경 쉬움은 유치부·초등 저학년, 성경 도전은 초등 고학년 이상에게 추천해요. (개역개정 기준)</p>
         <p class="ox-progress" id="oxProgress">문제를 불러오는 중...</p>
 
         <div class="ox-card">
@@ -254,6 +257,7 @@
     </p>
   </footer>
 
+  <script src="../js/bible-quiz-data.js"></script>
   <script>
   const ALL_QUESTIONS = [
     // 일반상식
@@ -302,6 +306,13 @@
     { cat: 'fun', label: '재미있는 사실', q: '타조는 머리를 모래 속에 묻는다.', a: 'X', desc: '타조가 머리를 모래에 묻는다는 것은 속설입니다. 실제로는 알을 돌보기 위해 땅에 구멍을 파고 고개를 숙이는 모습이 잘못 알려진 것입니다.' },
   ];
 
+  // 성경 문제 (js/bible-quiz-data.js) — "일반 전체"에는 섞이지 않고 성경 탭에서만 출제
+  const toBible = (cat, label) => q => ({ cat, label, q: q.q, a: q.a, desc: `${q.desc} (${q.ref})` });
+  const BIBLE_QUESTIONS = [
+    ...BIBLE_OX.easy.map(toBible('bible-easy', '✝️ 성경 쉬움')),
+    ...BIBLE_OX.hard.map(toBible('bible-hard', '✝️ 성경 도전'))
+  ];
+
   let currentCat = 'all';
   let pool = [];
   let used = [];
@@ -309,7 +320,7 @@
   let revealed = false;
 
   function getPool() {
-    return currentCat === 'all' ? [...ALL_QUESTIONS] : ALL_QUESTIONS.filter(q => q.cat === currentCat);
+    return currentCat === 'all' ? [...ALL_QUESTIONS] : [...ALL_QUESTIONS, ...BIBLE_QUESTIONS].filter(q => q.cat === currentCat);
   }
 
   function pickNext() {
@@ -362,7 +373,7 @@
       document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentCat = btn.dataset.cat;
-      pool = []; used = [];
+      pool = getPool(); used = [];
       pickNext();
       render();
     });
@@ -378,6 +389,11 @@
   pool = getPool();
   pickNext();
   render();
+
+  // 주소 끝의 ?cat=bible-easy 처럼 분류를 지정해 바로 열기
+  const startCat = new URLSearchParams(location.search).get('cat');
+  const startBtn = [...document.querySelectorAll('.cat-btn')].find(b => b.dataset.cat === startCat);
+  if (startBtn) startBtn.click();
   </script>
   <script src="../js/ux-helpers.js"></script>
 </body>
