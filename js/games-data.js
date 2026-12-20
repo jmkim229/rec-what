@@ -227,7 +227,7 @@ const gamesData = [
     id: 'mind-match',
     emoji: '🤝',
     title: '이심전심',
-    description: '같은 단어를 동시에 외쳐라! 서로를 얼마나 잘 아는지 알 수 있는 공감 게임',
+    description: '같은 단어를 동시에 외쳐라! 서로를 얼마나 잘 아는지 알 수 있는 공감 게임. 진행자 도구 포함',
     url: 'games/mind-match.html',
     people: '4~12명',
     time: '10~20분',

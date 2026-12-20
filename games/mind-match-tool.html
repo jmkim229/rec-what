@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="이심전심 진행자 도구. 제시어 랜덤 뽑기, 하나 둘 셋 신호, 점수판까지 한 화면에서. 주일학교용 성경 제시어도 있어요.">
+  <!-- Open Graph / SNS 공유 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="레크 뭐하지?">
+  <meta property="og:title" content="🤝 이심전심 도구 | 레크 뭐하지?">
+  <meta property="og:description" content="이심전심 진행자 도구. 제시어 랜덤 뽑기, 하나 둘 셋 신호, 점수판까지 한 화면에서. 주일학교용 성경 제시어도 있어요.">
+  <meta property="og:url" content="https://recwhat.com/games/mind-match-tool.html">
+  <link rel="canonical" href="https://recwhat.com/games/mind-match-tool.html">
+  <meta property="og:image" content="https://recwhat.com/og-image.png">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="🤝 이심전심 도구 | 레크 뭐하지?">
+  <meta name="twitter:description" content="이심전심 진행자 도구. 제시어 랜덤 뽑기, 하나 둘 셋 신호, 점수판까지 한 화면에서. 주일학교용 성경 제시어도 있어요.">
+  <meta name="twitter:image" content="https://recwhat.com/og-image.png">
+  <title>🤝 이심전심 도구 | 레크 뭐하지?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+      background: #0f172a; color: #f1f5f9; min-height: 100vh;
+      display: flex; flex-direction: column; word-break: keep-all;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    button, input { font-family: inherit; }
+
+    /* ── 헤더 ── */
+    .tool-header {
+      display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+      background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .back-link { color: #2dd4bf; text-decoration: none; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .header-title { flex: 1; font-size: 15px; font-weight: 800; }
+    .round-badge { background: #1e293b; border-radius: 10px; padding: 5px 10px; font-size: 12px; font-weight: 700; color: #94a3b8; white-space: nowrap; }
+    .round-badge b { color: #2dd4bf; }
+
+    .wrap { width: 100%; max-width: 640px; margin: 0 auto; padding: 12px 14px 28px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+
+    /* ── 분류 탭 ── */
+    .cat-tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .cat-tab {
+      padding: 8px 13px; border-radius: 20px; border: 1.5px solid #334155;
+      background: #1e293b; color: #cbd5e1; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .cat-tab.active { border-color: #2dd4bf; background: rgba(45,212,191,0.15); color: #5eead4; }
+
+    /* ── 제시어 카드 ── */
+    .prompt-card {
+      min-height: 210px; padding: 24px 18px; border-radius: 22px;
+      background: #1e293b; border: 2px solid #334155; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    }
+    .prompt-card.go { border-color: #2dd4bf; background: rgba(45,212,191,0.14); }
+    .prompt-cat { font-size: 12px; font-weight: 700; color: #94a3b8; }
+    .prompt-text { font-size: clamp(28px, 7.5vw, 48px); font-weight: 800; line-height: 1.35; }
+    .prompt-sub { font-size: 15px; font-weight: 600; color: #94a3b8; line-height: 1.6; }
+    .prompt-count { font-size: clamp(48px, 15vw, 84px); font-weight: 800; line-height: 1.2; color: #fbbf24; }
+    .example { font-size: 14px; color: #fbbf24; line-height: 1.7; }
+
+    /* ── 버튼 ── */
+    .main-btn {
+      width: 100%; padding: 19px; border: none; border-radius: 16px;
+      background: linear-gradient(135deg, #0f766e, #0891b2); color: white;
+      font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 22px rgba(20,184,166,0.3);
+    }
+    .main-btn:active { transform: scale(0.98); }
+    .main-btn:disabled { opacity: 0.5; cursor: default; }
+    .sub-row { display: flex; gap: 8px; }
+    .sub-btn {
+      flex: 1; padding: 12px 8px; border-radius: 12px; border: 1.5px solid #334155;
+      background: #1e293b; color: #cbd5e1; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .sub-btn:disabled { opacity: 0.35; cursor: default; }
+
+    /* ── 점수판 ── */
+    .panel { background: rgba(255,255,255,0.04); border-radius: 18px; padding: 14px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .panel-title { font-size: 14px; font-weight: 800; }
+    .stepper { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+    .stepper button { width: 38px; height: 38px; border-radius: 10px; border: 1.5px solid #334155; background: #1e293b; color: #5eead4; font-size: 20px; font-weight: 700; cursor: pointer; }
+    .stepper button:disabled { opacity: 0.3; cursor: default; }
+    .panel-note { font-size: 12px; color: #94a3b8; line-height: 1.6; margin-bottom: 10px; }
+    .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .player {
+      min-width: 0; padding: 11px 6px; border-radius: 14px; border: 2px solid #334155;
+      background: #1e293b; color: #f1f5f9; text-align: center; cursor: pointer;
+    }
+    .player:disabled { cursor: default; opacity: 0.75; }
+    .player.matched { border-color: #2dd4bf; background: rgba(45,212,191,0.2); }
+    .player-name { display: block; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .player-score { display: block; font-size: 22px; font-weight: 800; color: #fbbf24; }
+    .name-input { width: 100%; min-width: 0; padding: 12px 8px; border-radius: 12px; border: 2px solid #2dd4bf; background: #0f172a; color: #f1f5f9; font-size: 16px; text-align: center; }
+
+    .round-set { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; color: #94a3b8; }
+
+    /* ── 결과 ── */
+    .overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.94); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+    .overlay.show { display: flex; }
+    .result-card { width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; background: #1e293b; border-radius: 24px; border: 1.5px solid #2dd4bf; padding: 28px 22px; text-align: center; }
+    .result-card h2 { font-size: 22px; color: #fbbf24; margin: 6px 0 14px; line-height: 1.4; overflow-wrap: anywhere; }
+    .rank { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #334155; font-size: 15px; font-weight: 700; }
+    .rank span:first-child { text-align: left; overflow-wrap: anywhere; }
+    .rank span:last-child { white-space: nowrap; }
+    .result-card .main-btn { margin-top: 18px; font-size: 17px; padding: 15px; }
+  </style>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-75JKFQWSHP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-75JKFQWSHP');
+  </script>
+</head>
+<body>
+
+<div class="tool-header">
+  <a href="mind-match.html" class="back-link">← 게임 설명</a>
+  <span class="header-title">🤝 이심전심 도구</span>
+  <span class="round-badge">라운드 <b id="roundNum">0</b> / <span id="roundMax">10</span></span>
+</div>
+
+<div class="wrap">
+  <div class="cat-tabs" id="catTabs">
+    <button class="cat-tab active" data-cat="all">일반 전체</button>
+    <button class="cat-tab" data-cat="kid">🐣 쉬운 말</button>
+    <button class="cat-tab" data-cat="daily">🏠 일상</button>
+    <button class="cat-tab" data-cat="season">🍂 계절·행사</button>
+    <button class="cat-tab" data-cat="pick">🎯 하나 고르기</button>
+    <button class="cat-tab" data-cat="bible">✝️ 성경</button>
+  </div>
+
+  <div class="prompt-card" id="card" aria-live="polite">
+    <div class="prompt-cat" id="promptCat"></div>
+    <div class="prompt-text" id="promptText"></div>
+    <div class="prompt-sub" id="promptSub"></div>
+    <div class="prompt-count" id="promptCount" hidden></div>
+    <div class="example" id="example" hidden></div>
+  </div>
+
+  <button class="main-btn" id="mainBtn"></button>
+  <div class="sub-row">
+    <button class="sub-btn" id="swapBtn">🔀 다른 제시어</button>
+    <button class="sub-btn" id="exampleBtn" hidden>💡 예시 답 보기</button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">🏆 점수판</span>
+      <div class="stepper">
+        <button id="minusBtn" aria-label="인원 줄이기">−</button>
+        <span><span id="playerCount"></span>명</span>
+        <button id="plusBtn" aria-label="인원 늘리기">+</button>
+      </div>
+    </div>
+    <p class="panel-note" id="scoreNote"></p>
+    <div class="players" id="players"></div>
+    <div class="sub-row">
+      <button class="sub-btn" id="nameBtn">✏️ 이름 바꾸기</button>
+      <button class="sub-btn" id="resetBtn">🔄 처음부터</button>
+    </div>
+  </div>
+
+  <div class="round-set" id="roundSet">
+    총 라운드
+    <button class="cat-tab" data-max="5">5</button>
+    <button class="cat-tab active" data-max="10">10</button>
+    <button class="cat-tab" data-max="15">15</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="result-card">
+    <div style="font-size:52px;">🎉</div>
+    <h2 id="resultTitle"></h2>
+    <div id="ranking"></div>
+    <button class="main-btn" id="againBtn">한 번 더 하기</button>
+  </div>
+</div>
+
+<script src="../js/bible-quiz-data.js"></script>
+<script>
+/* ── 제시어 ── kid·daily·season은 "OO 하면 떠오르는 것은?", pick은 문장 그대로 */
+const CAT_LABEL = { kid: '🐣 쉬운 말', daily: '🏠 일상', season: '🍂 계절·행사', pick: '🎯 하나 고르기', bible: '✝️ 성경' };
+const TOPICS = {
+  kid:    ['동물','과일','빨간색','노란색','초록색','간식','놀이터','생일','장난감','바다','하늘','공룡','아이스크림','농장'],
+  daily:  ['학교','아침','주말','분식집','편의점','냉장고','가족','친구','버스','운동','도서관','병원','영화관','잠'],
+  season: ['봄','여름','가을','겨울','소풍','캠프','여행','방학','설날','추석','비 오는 날','눈 오는 날','운동회','크리스마스'],
+  pick:   ['1부터 10까지 숫자 중 하나','일주일 중 요일 하나','일 년 중 한 달','가위·바위·보 중 하나','무지개 색깔 중 하나','라면에 넣으면 맛있는 것 하나','김밥 속 재료 하나','무인도에 가져갈 물건 하나','다리가 네 개인 동물 하나','공으로 하는 운동 하나','동그란 물건 하나','피자 위에 올릴 재료 하나']
+};
+
+const $ = id => document.getElementById(id);
+const MIN = 2, MAX = 12;
+const newPlayer = i => ({ name: `${i + 1}번`, score: 0, matched: false });
+
+/* phase: idle(시작 전) → ready(제시어 공개) → count(신호 중) → shout(외친 뒤 채점) */
+const S = {
+  cat: 'all', pool: [], current: null, phase: 'idle', round: 0, max: 10,
+  editing: false, timers: [], players: Array.from({ length: 6 }, (_, i) => newPlayer(i))
+};
+
+function getItems(cat) {
+  // 성경 제시어는 "일반 전체"에 섞이지 않고 성경 탭에서만 출제 (js/bible-quiz-data.js)
+  if (cat === 'bible') return BIBLE_MIND.map(b => ({ cat, text: `${b.topic} 하면?`, examples: b.examples, ref: b.ref }));
+  const cats = cat === 'all' ? Object.keys(TOPICS) : [cat];
+  return cats.flatMap(c => TOPICS[c].map(t => ({ cat: c, text: c === 'pick' ? t : `${t} 하면?` })));
+}
+
+function drawPrompt() {
+  if (S.pool.length === 0) {
+    S.pool = getItems(S.cat).filter(p => !S.current || p.text !== S.current.text);
+  }
+  S.current = S.pool.splice(Math.floor(Math.random() * S.pool.length), 1)[0];
+  $('example').hidden = true;
+}
+
+function nextRound() {
+  S.players.forEach(p => { p.matched = false; });
+  S.round++;
+  S.phase = 'ready';
+  drawPrompt();
+  render();
+}
+
+function startCount() {
+  S.phase = 'count';
+  render();
+  ['하나', '둘', '셋!'].forEach((word, i) => {
+    S.timers.push(setTimeout(() => {
+      $('promptCount').textContent = word;
+      if (navigator.vibrate) navigator.vibrate(40);
+    }, i * 800));
+  });
+  S.timers.push(setTimeout(() => {
+    S.phase = 'shout';
+    if (navigator.vibrate) navigator.vibrate(200);
+    render();
+  }, 2400));
+}
+
+function showResult() {
+  const sorted = [...S.players].sort((a, b) => b.score - a.score);
+  const top = sorted[0].score;
+  const winners = sorted.filter(p => p.score === top);
+  $('resultTitle').textContent = top === 0 ? '모두 함께 즐거웠어요!'
+    : winners.length === S.players.length ? '모두 공동 우승!'
+    : `${winners.map(p => p.name).join(', ')} ${winners.length > 1 ? '공동 ' : ''}우승!`;
+  $('ranking').replaceChildren(...sorted.map(p => {
+    const row = document.createElement('div');
+    row.className = 'rank';
+    const rank = sorted.filter(o => o.score > p.score).length + 1;
+    const left = document.createElement('span');
+    const right = document.createElement('span');
+    left.textContent = `${rank}위 ${p.name}`;
+    right.textContent = `${p.score}점`;
+    row.append(left, right);
+    return row;
+  }));
+  $('overlay').classList.add('show');
+}
+
+function resetGame() {
+  S.timers.forEach(clearTimeout);
+  S.timers = [];
+  S.phase = 'idle';
+  S.round = 0;
+  S.current = null;
+  S.pool = [];
+  S.players.forEach(p => { p.score = 0; p.matched = false; });
+  $('example').hidden = true;
+  $('overlay').classList.remove('show');
+  render();
+}
+
+/* ── 화면 그리기 ── */
+function render() {
+  const { phase, current } = S;
+  const last = S.round >= S.max;
+  $('roundNum').textContent = S.round;
+  $('roundMax').textContent = S.max;
+  $('card').classList.toggle('go', phase === 'shout');
+
+  $('promptCat').textContent = current ? CAT_LABEL[current.cat] : '';
+  $('promptText').textContent = current ? current.text : '마음이 통하면 1점!';
+  $('promptSub').textContent = {
+    idle: '제시어를 보고, 신호에 맞춰 동시에 외쳐요',
+    ready: '마음속으로 하나만 정하세요. 아직 말하지 마세요!',
+    count: '',
+    shout: '📣 지금 외쳐요!'
+  }[phase];
+  $('promptCount').hidden = phase !== 'count';
+
+  $('mainBtn').disabled = phase === 'count';
+  $('mainBtn').textContent = {
+    idle: '🎲 제시어 뽑기', ready: '📣 하나, 둘, 셋!', count: '준비…',
+    shout: last ? '🏆 결과 보기' : '다음 제시어 →'
+  }[phase];
+  $('swapBtn').disabled = phase !== 'ready';
+  $('exampleBtn').hidden = !(current && current.examples);
+  $('exampleBtn').disabled = phase !== 'shout';
+  $('scoreNote').textContent = S.editing ? '이름이나 팀 이름을 적고 "이름 저장"을 눌러 주세요.'
+    : phase === 'shout' ? '가장 많이 나온 말을 외친 사람을 모두 누르세요. 다시 누르면 취소돼요.'
+    : '외친 뒤에 점수를 줄 수 있어요. 팀 대항이면 이름을 팀 이름으로 바꿔 쓰세요.';
+  renderPlayers();
+}
+
+function renderPlayers() {
+  $('playerCount').textContent = S.players.length;
+  $('minusBtn').disabled = S.editing || S.players.length <= MIN;
+  $('plusBtn').disabled = S.editing || S.players.length >= MAX;
+  $('nameBtn').textContent = S.editing ? '✅ 이름 저장' : '✏️ 이름 바꾸기';
+  $('players').replaceChildren(...S.players.map((p, i) => {
+    if (S.editing) {
+      const input = document.createElement('input');
+      input.className = 'name-input';
+      input.maxLength = 8;
+      input.value = p.name;
+      input.setAttribute('aria-label', `${i + 1}번 이름`);
+      input.addEventListener('input', () => { p.name = input.value.trim() || `${i + 1}번`; });
+      return input;
+    }
+    const btn = document.createElement('button');
+    btn.className = 'player' + (p.matched ? ' matched' : '');
+    btn.disabled = S.phase !== 'shout';
+    btn.setAttribute('aria-pressed', p.matched);
+    const name = document.createElement('span');
+    const score = document.createElement('span');
+    name.className = 'player-name';
+    score.className = 'player-score';
+    name.textContent = (p.matched ? '✓ ' : '') + p.name;
+    score.textContent = p.score;
+    btn.append(name, score);
+    btn.addEventListener('click', () => {
+      p.matched = !p.matched;
+      p.score += p.matched ? 1 : -1;
+      renderPlayers();
+    });
+    return btn;
+  }));
+}
+
+/* ── 버튼 연결 ── */
+$('mainBtn').addEventListener('click', () => {
+  if (S.phase === 'ready') startCount();
+  else if (S.phase === 'shout' && S.round >= S.max) showResult();
+  else if (S.phase !== 'count') nextRound();
+});
+$('swapBtn').addEventListener('click', () => { drawPrompt(); render(); });
+$('exampleBtn').addEventListener('click', () => {
+  $('example').textContent = `예: ${S.current.examples.join(', ')} (${S.current.ref})`;
+  $('example').hidden = false;
+});
+$('minusBtn').addEventListener('click', () => { S.players.pop(); renderPlayers(); });
+$('plusBtn').addEventListener('click', () => { S.players.push(newPlayer(S.players.length)); renderPlayers(); });
+$('nameBtn').addEventListener('click', () => { S.editing = !S.editing; render(); });
+$('resetBtn').addEventListener('click', () => {
+  if (S.round === 0 || confirm('점수와 라운드를 지우고 처음부터 할까요?')) resetGame();
+});
+$('againBtn').addEventListener('click', resetGame);
+
+$('catTabs').addEventListener('click', e => {
+  const btn = e.target.closest('.cat-tab');
+  if (!btn || S.phase === 'count') return;
+  document.querySelectorAll('#catTabs .cat-tab').forEach(b => b.classList.toggle('active', b === btn));
+  S.cat = btn.dataset.cat;
+  S.pool = [];
+  // 아직 외치기 전이면 새 분류의 제시어로 바로 바꿈
+  if (S.phase === 'ready') drawPrompt();
+  render();
+});
+$('roundSet').addEventListener('click', e => {
+  const btn = e.target.closest('.cat-tab');
+  if (!btn) return;
+  document.querySelectorAll('#roundSet .cat-tab').forEach(b => b.classList.toggle('active', b === btn));
+  S.max = Number(btn.dataset.max);
+  render();
+});
+
+/* ── 초기화 ── 주소 끝의 ?cat=bible 처럼 분류를 지정해 바로 열 수 있음 */
+render();
+const startCat = new URLSearchParams(location.search).get('cat');
+const startTab = [...document.querySelectorAll('#catTabs .cat-tab')].find(b => b.dataset.cat === startCat);
+if (startTab) startTab.click();
+</script>
+</body>
+</html>
