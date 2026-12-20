@@ -207,7 +207,7 @@ const S = {
 
 function getItems(cat) {
   // 성경 제시어는 "일반 전체"에 섞이지 않고 성경 탭에서만 출제 (js/bible-quiz-data.js)
-  if (cat === 'bible') return BIBLE_MIND.map(b => ({ cat, text: `${b.topic} 하면?`, examples: b.examples, ref: b.ref }));
+  if (cat === 'bible') return BIBLE_MIND.map(b => ({ cat, text: b.text || `${b.topic} 하면?`, examples: b.examples, ref: b.ref }));
   const cats = cat === 'all' ? Object.keys(TOPICS) : [cat];
   return cats.flatMap(c => TOPICS[c].map(t => ({ cat: c, text: c === 'pick' ? t : `${t} 하면?` })));
 }
