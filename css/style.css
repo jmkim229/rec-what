@@ -631,6 +631,9 @@ footer {
 
 .search-results.active {
   display: block;
+  max-height: 360px;
+  overflow-y: auto;
+  text-align: left;
 }
 
 .search-result-item {

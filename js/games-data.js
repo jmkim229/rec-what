@@ -9,6 +9,8 @@
  * - groupSize: small(5명 이하) / medium(6-15명) / large(16-30명) / xlarge(30명 이상)
  *   (하나의 게임이 여러 인원 규모에 맞으면 배열에 모두 포함)
  * - ageGroup: young(유아) / kid-young(초등 저학년) / kid-old(초등 고학년) / teen(청소년) / adult(성인)
+ *   (30분 이상 걸리는 게임에는 young을 넣지 않습니다. 유아는 집중 시간이 짧아요)
+ * - time: 첫 화면의 시간 조건이 이 글자의 숫자를 읽어 거릅니다. '10~20분'처럼 분 단위로 적으세요.
  * - duration: short(5분 이내) / medium(10-15분) / long(20-30분 이상) / flexible(자유)
  * - situation: ice-break(처음만남) / energy(에너지폭발) / no-prep(준비물없음) / brain(두뇌사용)
  *
@@ -150,7 +152,7 @@ const gamesData = [
     tags: {
       location: ['indoor'],
       groupSize: ['small', 'medium', 'large'],
-      ageGroup: ['young', 'kid-young', 'kid-old', 'teen', 'adult'],
+      ageGroup: ['kid-young', 'kid-old', 'teen', 'adult'],
       duration: 'long',
       situation: ['brain']
     }
@@ -507,7 +509,7 @@ const gamesData = [
     tags: {
       location: ['both'],
       groupSize: ['medium', 'large'],
-      ageGroup: ['young', 'kid-young', 'kid-old', 'teen', 'adult'],
+      ageGroup: ['kid-young', 'kid-old', 'teen', 'adult'],
       duration: 'long',
       situation: ['brain', 'ice-break']
     }
