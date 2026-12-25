@@ -36,14 +36,34 @@
     }
   }
 
+  // 이동할 목록에 맞는 버튼 글자 (글자와 실제로 가는 곳을 맞추기 위해)
+  var BACK_LABELS = {
+    '/indoor.html': '← 실내 레크 목록으로',
+    '/outdoor.html': '← 야외 레크 목록으로',
+    '/small-group.html': '← 소그룹 레크 목록으로',
+    '/large-group.html': '← 대규모 레크 목록으로',
+    '/ages-young.html': '← 유아 레크 목록으로',
+    '/ages-older.html': '← 초등 고학년 레크 목록으로',
+    '/adult.html': '← 성인 레크 목록으로',
+    '/all-games.html': '← 전체 게임 목록으로',
+    '/guide-by-age.html': '← 연령별 가이드로',
+    '/guide-by-situation.html': '← 상황별 가이드로',
+    '/index.html': '← 홈으로',
+    '/': '← 홈으로'
+  };
+
   // 게임 페이지의 모든 .back-btn href를 동적으로 결정
   // addBottomBackBtn() 보다 반드시 먼저 실행되어야 한다.
   function applyBackUrl() {
     if (!isGamePage()) return;
     var dest = getCategoryReferrer() || FALLBACK_URL;
     var backBtns = document.querySelectorAll('a.back-btn');
+    var label = BACK_LABELS[new URL(dest, window.location.href).pathname];
     for (var i = 0; i < backBtns.length; i++) {
+      // "방탈출 메인으로"처럼 정해진 게임 페이지로 가는 버튼은 그대로 둔다
+      if (backBtns[i].getAttribute('href') === 'escape-mission.html') continue;
       backBtns[i].setAttribute('href', dest);
+      if (label) backBtns[i].textContent = label;
     }
   }
 
@@ -53,6 +73,7 @@
     if (!topBtn || !footer) return;
 
     var label = isGamePage() ? '← 목록으로 돌아가기' : '← 홈으로 돌아가기';
+    if (topBtn.getAttribute('href') === 'escape-mission.html') label = topBtn.textContent;
 
     var wrapper = document.createElement('div');
     wrapper.className = 'bottom-back-nav';
