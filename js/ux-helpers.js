@@ -114,8 +114,15 @@
       return false;
     }
 
-    var similar = shuffleArray(others.filter(hasOverlap));
-    var rest = shuffleArray(others.filter(function(g) { return !hasOverlap(g); }));
+    // 나이대가 맞는 게임만 먼저 고른다 (유아 게임 아래에 성인 게임이 나오지 않게)
+    function fits(g) {
+      var ca = [].concat(ct.ageGroup || []);
+      var ga = [].concat(g.tags.ageGroup || []);
+      return hasOverlap(g) && ca.some(function(a) { return ga.indexOf(a) !== -1; });
+    }
+
+    var similar = shuffleArray(others.filter(fits));
+    var rest = shuffleArray(others.filter(function(g) { return !fits(g); }));
     return similar.concat(rest).slice(0, count);
   }
 
@@ -201,45 +208,45 @@
   }
 
   /* ── FAQ 섹션 + JSON-LD ── */
-  var LOC_LABEL = { indoor: '실내', outdoor: '야외', both: '실내·야외 모두' };
+  // 같은 페이지의 안내 칸(인원·장소·소요시간·준비물)에 적힌 말을 그대로 읽는다.
+  // 목록용 데이터와 표현이 조금씩 달라, 한 페이지에 두 값이 나오지 않게 하려는 것이다.
+  function pageInfo(label) {
+    var items = document.querySelectorAll('.info-item');
+    for (var i = 0; i < items.length; i++) {
+      var l = items[i].querySelector('.label');
+      var v = items[i].querySelector('.value');
+      if (l && v && l.textContent.trim() === label) {
+        return v.innerHTML.replace(/<br\s*\/?>/g, ' / ').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+    }
+    return '';
+  }
 
-  function locationText(g) {
-    var locs = [].concat(g.tags.location || []);
-    if (locs.indexOf('both') !== -1) return '실내와 야외 어디서나 할 수 있어요.';
-    if (locs.indexOf('indoor') !== -1) return '실내에서 하는 게임이에요.';
-    if (locs.indexOf('outdoor') !== -1) return '야외에서 하는 게임이에요.';
-    return '실내와 야외 어디서나 할 수 있어요.';
+  function prepText(prep) {
+    var m = prep.match(/^(?:준비물 )?없음\s*(\([^)]*\))?$/);
+    if (!m) return '준비물: ' + prep;
+    return '준비물 없이 할 수 있어요.' + (m[1] ? ' ' + m[1] : '');
   }
 
   // '마피아 게임은', '초성퀴즈는'처럼 이름 뒤에 은/는을 맞춰 붙인다
   function topicName(title) {
     var name = title.replace(/\s*\([^)]*\)/g, '');
     var code = name.charCodeAt(name.length - 1) - 0xAC00;
-    if (code < 0 || code > 11171) return "'" + name + "' 게임은";
+    if (code < 0 || code > 11171 || /[요다]$/.test(name)) return "'" + name + "' 게임은";
     return name + (code % 28 ? '은' : '는');
   }
 
   function buildFaqItems(g) {
     var name = topicName(g.title);
-    var noPrep = g.prep.indexOf('없음') !== -1 && g.prep.indexOf('(') === -1;
-    return [
-      {
-        q: name + ' 몇 명이 하나요?',
-        a: g.people === '제한 없음' ? '인원 제한 없이 할 수 있어요.' : '권장 인원: ' + g.people.replace('+', ' 이상')
-      },
-      {
-        q: name + ' 얼마나 걸리나요?',
-        a: '보통 ' + g.time + ' 걸려요. 인원과 진행 방식에 따라 달라질 수 있어요.'
-      },
-      {
-        q: '준비물이 필요한가요?',
-        a: noPrep ? '준비물 없이 바로 시작할 수 있어요.' : '준비물: ' + g.prep
-      },
-      {
-        q: '어디에서 할 수 있나요?',
-        a: locationText(g)
-      }
+    var people = pageInfo('인원') || g.people;
+    var place = pageInfo('장소');
+    var items = [
+      { q: name + ' 몇 명이 하나요?', a: '인원: ' + people.replace(/명\+/g, '명 이상') },
+      { q: name + ' 얼마나 걸리나요?', a: '소요 시간: ' + (pageInfo('소요시간') || g.time) + '. 인원과 진행 방식에 따라 달라질 수 있어요.' },
+      { q: '준비물이 필요한가요?', a: prepText(pageInfo('준비물') || g.prep) }
     ];
+    if (place) items.push({ q: '어디에서 하면 좋나요?', a: '장소: ' + place });
+    return items;
   }
 
   function addFAQSection() {
