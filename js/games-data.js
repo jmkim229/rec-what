@@ -18,6 +18,7 @@
  * 1. 아래 배열에 객체를 추가합니다.
  * 2. id는 html 파일명(확장자 제외)과 동일하게 설정하세요.
  * 3. 저장하면 실내/야외/소그룹/전체/연령별 페이지에 자동 반영됩니다.
+ * 4. 검색엔진이 읽는 목록 글도 맞추려면 node scripts/update-game-lists.js 를 한 번 실행하세요.
  */
 
 const gamesData = [
@@ -1122,4 +1123,6 @@ function filterGames(criteria) {
   });
 }
 
+// ux-helpers.js가 게임 페이지의 추천 게임·자주 묻는 질문을 만들 때 window.gamesData를 읽습니다.
+if (typeof window !== 'undefined') window.gamesData = gamesData;
 if (typeof module !== 'undefined') module.exports = gamesData;

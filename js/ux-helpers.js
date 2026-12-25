@@ -205,30 +205,38 @@
 
   function locationText(g) {
     var locs = [].concat(g.tags.location || []);
-    if (locs.indexOf('both') !== -1) return '실내·야외 어디서나 진행할 수 있습니다.';
-    if (locs.indexOf('indoor') !== -1) return '실내에서 진행하는 게임입니다.';
-    if (locs.indexOf('outdoor') !== -1) return '야외에서 진행하는 게임입니다.';
-    return '실내·야외 모두 가능합니다.';
+    if (locs.indexOf('both') !== -1) return '실내와 야외 어디서나 할 수 있어요.';
+    if (locs.indexOf('indoor') !== -1) return '실내에서 하는 게임이에요.';
+    if (locs.indexOf('outdoor') !== -1) return '야외에서 하는 게임이에요.';
+    return '실내와 야외 어디서나 할 수 있어요.';
+  }
+
+  // '마피아 게임은', '초성퀴즈는'처럼 이름 뒤에 은/는을 맞춰 붙인다
+  function topicName(title) {
+    var name = title.replace(/\s*\([^)]*\)/g, '');
+    var code = name.charCodeAt(name.length - 1) - 0xAC00;
+    if (code < 0 || code > 11171) return "'" + name + "' 게임은";
+    return name + (code % 28 ? '은' : '는');
   }
 
   function buildFaqItems(g) {
+    var name = topicName(g.title);
+    var noPrep = g.prep.indexOf('없음') !== -1 && g.prep.indexOf('(') === -1;
     return [
       {
-        q: g.title + ' 게임은 몇 명이 필요한가요?',
-        a: g.title + ' 게임은 ' + g.people + ' 인원으로 진행합니다.'
+        q: name + ' 몇 명이 하나요?',
+        a: g.people === '제한 없음' ? '인원 제한 없이 할 수 있어요.' : '권장 인원: ' + g.people.replace('+', ' 이상')
       },
       {
-        q: g.title + ' 게임은 얼마나 걸리나요?',
-        a: '소요 시간은 약 ' + g.time + ' 정도입니다. 인원과 진행 방식에 따라 달라질 수 있습니다.'
+        q: name + ' 얼마나 걸리나요?',
+        a: '보통 ' + g.time + ' 걸려요. 인원과 진행 방식에 따라 달라질 수 있어요.'
       },
       {
-        q: g.title + ' 게임에 준비물이 필요한가요?',
-        a: g.prep === '없음' || g.prep === '준비물 없음'
-           ? '별도 준비물 없이 바로 시작할 수 있습니다.'
-           : '필요한 준비물: ' + g.prep
+        q: '준비물이 필요한가요?',
+        a: noPrep ? '준비물 없이 바로 시작할 수 있어요.' : '준비물: ' + g.prep
       },
       {
-        q: g.title + ' 게임은 실내에서도 할 수 있나요?',
+        q: '어디에서 할 수 있나요?',
         a: locationText(g)
       }
     ];
